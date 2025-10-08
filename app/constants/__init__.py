@@ -7,7 +7,7 @@ class Language(str, Enum):
     RUST = "Rust"
 
 
-class tool(str, Enum):
+class Tool(str, Enum):
     UV = "uv"
     CARGO = "cargo"
     BUN = "bun"
@@ -23,5 +23,5 @@ class target(str, Enum):
 
 
 class GitignoreSource(str, Enum):
-    GIT = "https://api.github.com/gitignore/templates/{language}"
-    GITIGNORE = "https://www.toptal.com/developers/gitignore/api/{language}"
+    GITHUB = "https://api.github.com/gitignore/templates/{language}"
+    TOPTAL = "https://www.toptal.com/developers/gitignore/api/{language}"
