@@ -9,7 +9,7 @@ class LLMString:
         gitignore: str | None = None,
     ):
         self.gitignore = gitignore
-        self.files: list[Path]
+        self.files: list[Path] = []
         self.locs: int = 0
 
     def gen_string(self):
