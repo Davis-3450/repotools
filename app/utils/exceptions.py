@@ -8,3 +8,7 @@ class CommandNotFound(RepoToolsException):
 
 class CommandError(RepoToolsException):
     pass
+
+
+class LanguageNotFound(RepoToolsException):
+    pass

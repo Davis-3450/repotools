@@ -1,12 +1,8 @@
-import subprocess
-from pathlib import Path
-
-from app.constants import tool
+from shutil import which
 
 
-def tools_exists(path: Path, tool: tool) -> bool:
+def tools_exists(program: str) -> bool:
     try:
-        subprocess.run([tool.value], check=True, capture_output=True)
-        return True
-    except subprocess.CalledProcessError:
+        return which(program) is not None
+    except FileNotFoundError:
         return False
