@@ -8,7 +8,6 @@ from app.utils.identify import Language
 class Commit:
     def __init__(self, path: Path):
         self.path = path
-        self.identify = Language(self.path)
 
         self.repo = git.Repo(self.path)
 
