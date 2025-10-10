@@ -2,8 +2,9 @@ from pathlib import Path
 
 import typer
 
+from app._git.commit import Commit
+from app._git.gitignore import GitIgnore
 from app.constants import GitignoreSource
-from app.git.gitignore import GitIgnore
 from app.utils.exceptions import GitIgnoreNotFound
 from app.utils.identify import Environment
 
@@ -33,6 +34,10 @@ root = Path.cwd()
 # command: git commit -m "update readme.md"
 # output: commit generated
 
+# [x] - version
+# -> version: show version
+# output: version
+
 
 @app.command()
 def gitignore(language: str = "auto", input_source: str = "github"):
@@ -44,7 +49,6 @@ def gitignore(language: str = "auto", input_source: str = "github"):
 
     if language == "auto":
         language = env.language.value
-
 
     source = GitignoreSource.GITHUB
 
@@ -68,9 +72,26 @@ def gitignore(language: str = "auto", input_source: str = "github"):
     except GitIgnoreNotFound:
         typer.secho("template was not found", fg=typer.colors.RED)
 
+
 @app.command()
 def version():
     """Show the version of the tool."""
     from app.__version__ import __version__
 
     typer.echo(f"Repo Tools version: {__version__}")
+
+
+@app.command()
+# def lazy_commit(message: str):
+def lazy_commit():
+    """Generate a commit message based on the changes in the repo.
+    Args:
+        message (str): The commit message.
+    """
+    git = Commit(path=root)
+    commit = git.lazy_commit()
+
+    if commit[0]:
+        typer.secho("Commit generated", fg=typer.colors.GREEN)
+    else:
+        typer.secho("No changes to commit", fg=typer.colors.YELLOW)

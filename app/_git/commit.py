@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import git
+
 from app.utils.identify import Language
 
 
@@ -8,7 +10,7 @@ class Commit:
         self.path = path
         self.identify = Language(self.path)
 
-        self.repo = g.Repo(self.path)
+        self.repo = git.Repo(self.path)
 
     def lazy_commit(self) -> tuple[bool, int]:
         repo = self.repo
