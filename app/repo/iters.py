@@ -22,22 +22,33 @@ def iter_repo(
         blacklist = []
 
     if gitignore:
-        spec = PathSpec.from_lines(GitWildMatchPattern, gitignore.splitlines())  # type: ignore
+        spec = PathSpec.from_lines(
+            GitWildMatchPattern,
+            gitignore.splitlines(),
+        )  # type: ignore
 
     def _walk(root: Path, child_path: Path):
         for child in child_path.iterdir():
-            rel = child.relative_to(root)
+            try:
+                rel = child.relative_to(root)
 
-            if child in blacklist:
+                if spec and spec.match_file(str(rel.as_posix())):
+                    continue
+
+                if child in blacklist:
+                    continue
+
+                if child.is_symlink():
+                    continue
+
+                if child.is_dir():
+                    yield from _walk(root=root, child_path=child)
+
+                if child.is_file():
+                    yield child
+
+            except PermissionError:
                 continue
-
-            if spec and spec.match_file(str(rel.as_posix())):
-                continue
-
-            if child.is_dir():
-                yield from _walk(root=root, child_path=child)
-
-            yield child
 
     yield from _walk(root=path, child_path=path)
 
