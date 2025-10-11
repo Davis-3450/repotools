@@ -40,11 +40,37 @@ def iter_repo(
             yield child
 
     yield from _walk(root=path, child_path=path)
+
+
+def ignore_list(path: Path, gitignore: str, whitelist: list[Path] | None = None):
+    """Iterate over the ignored files in a repository.
+
+    Args:
+        path (Path): repo root
+        gitignore (str): .gitignore content
+        whitelist (list[Path] | None, optional): Paths to include. Defaults to None.
+    Yields:
+        Path: The next ignored file or directory in the iteration.
+    """
+
     if not gitignore:
         return
 
+    if whitelist is None:
+        whitelist = []
+
     spec = PathSpec.from_lines(GitWildMatchPattern, gitignore.splitlines())  # type: ignore
 
-    for file in path.glob("*"):
-        if spec.match_file(str(file.as_posix())):
-            yield file
+    def _walk(root: Path, child_path: Path):
+        for child in child_path.iterdir():
+            rel = child.relative_to(root)
+
+            if spec.match_file(str(rel.as_posix())) or child in whitelist:
+                yield child
+
+            if child.is_dir():
+                yield from _walk(root=root, child_path=child)
+
+            yield child
+
+    yield from _walk(root=path, child_path=path)
