@@ -6,6 +6,8 @@ from app._git.commit import Commit
 from app._git.gitignore import GitIgnore
 from app.constants import GitignoreSource
 from app.utils.exceptions import GitIgnoreNotFound
+from app.repo.llm import LLMString
+import pyperclip
 from app.utils.identify import Environment
 
 app = typer.Typer()
@@ -95,3 +97,20 @@ def lazy_commit():
         typer.secho("Commit generated", fg=typer.colors.GREEN)
     else:
         typer.secho("No changes to commit", fg=typer.colors.YELLOW)
+
+
+@app.command()
+def copy():
+    """Copy the repo to the clipboard."""
+    gitignore = GitIgnore(root)
+    typer.echo(gitignore.text)
+    llm = LLMString(gitignore=gitignore.text)
+    llm.set_files_to_root(root)
+    string = llm.gen_string()
+
+
+    pyperclip.copy(string)
+    typer.secho("Repo copied to clipboard", fg=typer.colors.GREEN)
+    typer.secho(f"Lines of code: {llm.locs}", fg=typer.colors.GREEN)
+    typer.secho(f"Files copied: {len(llm.files)}", fg=typer.colors.GREEN)
+    typer.echo(string)
