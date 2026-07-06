@@ -12,3 +12,7 @@ class CommandError(RepoToolsException):
 
 class LanguageNotFound(RepoToolsException):
     pass
+
+
+class GitIgnoreNotFound(RepoToolsException):
+    pass
