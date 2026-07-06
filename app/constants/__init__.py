@@ -22,6 +22,13 @@ class target(str, Enum):
     GITIGNORE = ".gitignore"
 
 
+class CanBeDeleted(str, Enum):
+    NODE_MODULES = "node_modules"
+    VENV = ".venv"
+
+
 class GitignoreSource(str, Enum):
     GITHUB = "https://api.github.com/gitignore/templates/{language}"
     TOPTAL = "https://www.toptal.com/developers/gitignore/api/{language}"
+
+
