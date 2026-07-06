@@ -18,7 +18,7 @@ class Environment:
     def language(self) -> Language:
         for item in self.path.iterdir():
             match item.name:
-                case target.PYPROJECT:
+                case target.PYPROJECT.value:
                     return Language.PYTHON
                 case target.REQUIREMENTS:
                     return Language.PYTHON
@@ -28,3 +28,7 @@ class Environment:
                     return Language.RUST
 
         raise LanguageNotFound(f"Language not found for {self.path}")
+
+    @property
+    def is_repo(self) -> bool:
+        return (self.path / ".git").exists()
