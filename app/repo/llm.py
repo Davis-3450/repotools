@@ -19,14 +19,22 @@ class LLMString:
         """
         string = ""
 
-        for item in self.files:
-            string += f"\n file: {item} \n"
-            string += f"content: {item.read_text()}\n"
+        locs = 0
+        for item in self.files_gen:
+            try:
+                file_content = item.read_text()
+                locs += file_content.count("\n") + (
+                    1 if file_content and not file_content.endswith("\n") else 0
+                )
+                string += f"content: {file_content}\n"
+            except UnicodeDecodeError:
+                file_content = "<binary file>"
+            except PermissionError:
+                file_content = "<permission denied>"
 
-            for _ in item.read_text().splitlines():
-                self.locs += 1
+        self.locs = locs
 
-        return string
+        return string, locs
 
     def set_files(self, files: list[Path]):
         """
@@ -46,11 +54,9 @@ class LLMString:
         Args:
             root (Path): The root path to set the files to
         """
-        f = list(
-            iter_repo(
-                path=root,
-                gitignore=self.gitignore,
-                exclude_dirs=True,
-            )
+        self.root = root
+        self.files_gen = iter_repo(
+            path=root,
+            gitignore=self.gitignore,
+            blacklist=[self.root / ".git", self.root / "uv.lock"],
         )
-        self.set_files(f)
